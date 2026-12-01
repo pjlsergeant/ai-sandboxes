@@ -100,13 +100,17 @@
 # docs.docker.com on 2026-10-01: maturity, cloud mode (hybrid locus), network
 # presets, pricing note, Devin in the agent list, license, and the shared
 # skills default.
+#
+# v0.2.10 change: added heaven (2026-12-01), contributed by someone who works
+# on Heaven (an outside PR), sourced from heaven.dev's docs, pricing page and
+# homepage FAQ.
 # =============================================================================
 
 meta:
   title: AI Agent Sandboxes & Adjacent Approaches
-  version: "0.2.9"
+  version: "0.2.10"
   generated: "2026-07-14"
-  updated: "2026-10-01"
+  updated: "2026-12-01"
   primary_thread:
     title: "Show HN: Clawk – Give coding agents a disposable Linux VM, not your laptop"
     url: "https://news.ycombinator.com/item?id=48892859"
@@ -339,6 +343,16 @@ sources:
   docker_sandboxes_release_notes: {url: "https://docs.docker.com/ai/sandboxes/release-notes/", title: "Docker Sandboxes release notes"}
   docker_sandboxes_local_policy: {url: "https://docs.docker.com/ai/sandboxes/governance/access-controls/local/", title: "Docker Sandboxes local network policy presets"}
   docker_sandboxes_faq:        {url: "https://docs.docker.com/ai/sandboxes/faq/", title: "Docker Sandboxes FAQ"}
+  heaven_site:          {url: "https://heaven.dev/", title: "Heaven homepage and FAQ"}
+  heaven_pricing:       {url: "https://heaven.dev/pricing", title: "Heaven pricing"}
+  heaven_docs:          {url: "https://heaven.dev/docs", title: "Heaven docs"}
+  heaven_docs_security: {url: "https://heaven.dev/docs/security", title: "Heaven docs: Security (isolation)"}
+  heaven_docs_snapshots: {url: "https://heaven.dev/docs/snapshots", title: "Heaven docs: Snapshots and backups"}
+  heaven_docs_networking: {url: "https://heaven.dev/docs/networking", title: "Heaven docs: Networking"}
+  heaven_docs_integrations: {url: "https://heaven.dev/docs/integrations", title: "Heaven docs: Integrations"}
+  heaven_docs_images:   {url: "https://heaven.dev/docs/images", title: "Heaven docs: Images (default image contents)"}
+  heaven_docs_computers: {url: "https://heaven.dev/docs/computers", title: "Heaven docs: Computers"}
+  contributor_submission_2026_12_01: {url: null, title: "Outside PR from someone who works on Heaven, 2026-12-01 (not part of the HN thread)"}
   contributor_submission_2026_08_28: {url: "https://github.com/pjlsergeant/ai-sandboxes/pull/2", title: "Contributor-submitted Docker Sandboxes entry, PR #2, 2026-08-28 (not part of the HN thread)"}
 
 # -----------------------------------------------------------------------------
@@ -1595,6 +1609,59 @@ sandboxes:
       - {value: "Local stdio MCP servers run on host, not in sandbox; if they spawn containers, those use host Docker/permissions.", src: docker_sandboxes_security}
       - {value: "macOS requires Apple Silicon (M1+); Intel Macs unsupported. Linux requires KVM + nested virt if in VM. Windows requires Hypervisor Platform.", src: docker_sandboxes_install}
       - {value: "Sign-in to Docker required (OAuth).", src: docker_sandboxes_install}
+    compliance: {value: none_stated_in_fetched_docs}
+
+  - id: heaven
+    name: Heaven
+    default_source: heaven_site
+    tagline: Hosted persistent Linux VMs for agents that share a pool of CPU, memory and storage.
+    urls: {official: "https://heaven.dev/", pricing: "https://heaven.dev/pricing", docs: "https://heaven.dev/docs"}
+    license: proprietary_service
+    maturity: {value: public_service, basis: "Public sign-up, pricing and docs; the FAQ says one region (Montreal) and no SLA yet."}
+    thread_status: {value: not_from_hn_thread, src: contributor_submission_2026_12_01, basis: "Added from an outside PR by someone who works on Heaven, independent of the source HN thread."}
+    platforms: {value: [browser, ssh, cli, api], src: heaven_docs, basis: "Docs cover a browser terminal and desktop, SSH, the heaven CLI, an HTTP API and an MCP server."}
+    agents_supported:
+      value: [claude_code, codex, opencode, pi, mcp_orchestrated]
+      src: heaven_docs_images
+      basis: "The default image lists Claude Code, Codex, OpenCode and Pi as installed coding agents; the hosted MCP server lets other agents drive Computers."
+    classification:
+      role: runtime
+      execution_locus: vendor_cloud
+      isolation_boundary: {value: vm, src: heaven_docs_security, basis: "Each Computer is a hardware virtual machine with its own kernel, memory and disk."}
+      state_model: {value: persistent, src: heaven_docs_snapshots, basis: "Persistent disk per Computer, snapshots and copies, and hourly backups to a separate location; the homepage says nothing is put to sleep when it goes idle."}
+      network_policy: {value: open, src: heaven_docs_networking, basis: "Outbound IPv4 is open except TCP port 25. Inbound is through each Computer's HTTPS address (private by default), SSH, custom domains and public ports; Computers share no private network."}
+      credential_mediation:
+        value: managed_integration
+        src: heaven_docs_integrations
+        basis: "Integrations (GitHub, model APIs and others) keep the credential with Heaven, which adds it on the way to the service; programs in the Computer call https://NAME.int.heaven.dev and hold no credential."
+    risk:
+      stated_scope:
+        value: [t1_accidents, t3_hostile_escape]
+        basis: "Hardware VM per Computer; snapshot before a risky change and restore."
+      assessed_tiers:
+        value: [t1_accidents, t3_hostile_escape]
+        ev: editorial
+        derived_from: [classification.isolation_boundary, classification.credential_mediation]
+        basis: "Full VM boundary is credible for accidents and hostile escape. Exfiltration stays unassessed: integrations cover only credentials routed through them, general egress has no documented allowlist, and the vendor sits inside the trust boundary."
+      design_intent:
+        value: liberate
+        ev: editorial
+        basis: Persistent machines for agents to work in unattended.
+    pricing:
+      model: paid_subscription
+      src: heaven_pricing
+      notes: {value: "Blocks of pooled capacity by the hour, month or year, from $0.04 an hour or $20 a month for 2 vCPUs, 8 GiB, 100 GB and 500 GB egress; $5 credit for new accounts."}
+    footprint_notes:
+      value: Runs on vendor hardware; local footprint is zero, cost is monetary.
+      basis: Managed-service model.
+    convenience_notes:
+      - {value: "Default Ubuntu image with Docker, Chrome, Git, GitHub CLI, Go, Node.js and Python; browser desktop; MCP server.", src: heaven_docs_images}
+    integrations: [ssh, https_api, cli, mcp_server, github, llm_integrations, custom_domains]
+    audience: [individual_developer, small_team]
+    limitations:
+      - {value: Not self-hostable.}
+      - {value: "One region (Montreal) and no SLA yet."}
+      - {value: "x86-64 only, no GPUs.", src: heaven_docs_computers}
     compliance: {value: none_stated_in_fetched_docs}
 
 # -----------------------------------------------------------------------------
