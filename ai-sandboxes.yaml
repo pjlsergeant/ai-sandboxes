@@ -100,13 +100,19 @@
 # docs.docker.com on 2026-10-01: maturity, cloud mode (hybrid locus), network
 # presets, pricing note, Devin in the agent list, license, and the shared
 # skills default.
+#
+# v0.2.10 change: added agents_sandbox (2026-12-15), sourced from an inclusion
+# request by the project's maintainer rather than the HN thread. Claims were
+# checked against the README, the published docs (Why?, Installation,
+# Networking, Secrets, Sandboxes, Agent configuration, Worktree Sessions,
+# Notifications, How it works), GitHub metadata, and the v0.8.0 release.
 # =============================================================================
 
 meta:
   title: AI Agent Sandboxes & Adjacent Approaches
-  version: "0.2.9"
+  version: "0.2.10"
   generated: "2026-07-14"
-  updated: "2026-10-01"
+  updated: "2026-12-15"
   primary_thread:
     title: "Show HN: Clawk – Give coding agents a disposable Linux VM, not your laptop"
     url: "https://news.ycombinator.com/item?id=48892859"
@@ -340,6 +346,21 @@ sources:
   docker_sandboxes_local_policy: {url: "https://docs.docker.com/ai/sandboxes/governance/access-controls/local/", title: "Docker Sandboxes local network policy presets"}
   docker_sandboxes_faq:        {url: "https://docs.docker.com/ai/sandboxes/faq/", title: "Docker Sandboxes FAQ"}
   contributor_submission_2026_08_28: {url: "https://github.com/pjlsergeant/ai-sandboxes/pull/2", title: "Contributor-submitted Docker Sandboxes entry, PR #2, 2026-08-28 (not part of the HN thread)"}
+  agents_sandbox_docs:  {url: "https://inoio.github.io/agents-sandbox/", title: "agents-sandbox documentation"}
+  agents_sandbox_readme: {url: "https://github.com/inoio/agents-sandbox", title: "agents-sandbox README"}
+  agents_sandbox_introduction: {url: "https://inoio.github.io/agents-sandbox/introduction.html", title: "agents-sandbox docs: Why? (boundary, credentials, limitations)"}
+  agents_sandbox_install: {url: "https://inoio.github.io/agents-sandbox/install/installation.html", title: "agents-sandbox docs: Installation (prerequisites, supported platforms)"}
+  agents_sandbox_network: {url: "https://inoio.github.io/agents-sandbox/configuration/networking.html", title: "agents-sandbox docs: Networking (profiles, allow/deny rules, TLS interception, DNS)"}
+  agents_sandbox_secrets: {url: "https://inoio.github.io/agents-sandbox/configuration/secrets.html", title: "agents-sandbox docs: Secrets (host-side storage, placeholders, substitution scope)"}
+  agents_sandbox_sandboxes: {url: "https://inoio.github.io/agents-sandbox/sandboxes.html", title: "agents-sandbox docs: Sandboxes (lifecycle, volumes, idle timeout, pruning)"}
+  agents_sandbox_agent: {url: "https://inoio.github.io/agents-sandbox/configuration/agent.html", title: "agents-sandbox docs: Agent configuration (built-in profiles, capability matrix)"}
+  agents_sandbox_how_it_works: {url: "https://inoio.github.io/agents-sandbox/how-it-works.html", title: "agents-sandbox docs: How it works (image build, home volume, runtime, attach)"}
+  agents_sandbox_worktree: {url: "https://inoio.github.io/agents-sandbox/branch-sessions.html", title: "agents-sandbox docs: Worktree Sessions"}
+  agents_sandbox_notifications: {url: "https://inoio.github.io/agents-sandbox/configuration/notifications.html", title: "agents-sandbox docs: Notifications (multiple clients on one VM)"}
+  agents_sandbox_repo:  {url: "https://github.com/inoio/agents-sandbox", title: "inoio/agents-sandbox repo description (verified 2026-12-15: microVM, host-side secret injection)"}
+  agents_sandbox_github_api: {url: "https://api.github.com/repos/inoio/agents-sandbox", title: "inoio/agents-sandbox GitHub API metadata (verified 2026-12-15: GPL-3.0)"}
+  agents_sandbox_release: {url: "https://github.com/inoio/agents-sandbox/releases/tag/v0.8.0", title: "agents-sandbox v0.8.0 release (2026-12-12)"}
+  maintainer_request_2026_12_15: {url: null, title: "agents-sandbox inclusion request by the project's maintainer, 2026-12-15 (not part of the HN thread)"}
 
 # -----------------------------------------------------------------------------
 # UI hints. The decision funnel keys off documented fields only.
@@ -1596,6 +1617,77 @@ sandboxes:
       - {value: "macOS requires Apple Silicon (M1+); Intel Macs unsupported. Linux requires KVM + nested virt if in VM. Windows requires Hypervisor Platform.", src: docker_sandboxes_install}
       - {value: "Sign-in to Docker required (OAuth).", src: docker_sandboxes_install}
     compliance: {value: none_stated_in_fetched_docs}
+
+  - id: agents_sandbox
+    name: agents-sandbox
+    default_source: agents_sandbox_docs
+    tagline: Launches a coding agent inside a per-project microsandbox VM, with host-side secret injection and composable network profiles.
+    urls: {official: "https://inoio.github.io/agents-sandbox/", repo: "https://github.com/inoio/agents-sandbox", releases: "https://github.com/inoio/agents-sandbox/releases"}
+    license: {value: GPL-3.0, src: agents_sandbox_github_api}
+    maturity: {value: pre_1_0_active, src: agents_sandbox_release, basis: "v0.8.0 released 2026-12-12; minor releases land every few weeks and the project is still pre-1.0."}
+    thread_status:
+      value: not_from_hn_thread
+      src: maintainer_request_2026_12_15
+      basis: Added 2026-12-15 from an inclusion request by the project's maintainer, independent of the source HN thread.
+    platforms:
+      value: [macos, linux]
+      src: agents_sandbox_install
+      basis: "Linux on amd64 or arm64 with KVM (/dev/kvm present, user in the kvm group); macOS on Apple Silicon only. Both also need a Docker-API container engine (Docker Engine, Docker Desktop, colima and podman are tested) to build the runner image. No Windows path is documented."
+    agents_supported:
+      value: [opencode, pi, claude_code, codex, hermes, kimi_code, qwen_code, goose, grok]
+      src: agents_sandbox_agent
+      basis: "Built-in profiles: opencode2 (default, opencode 2 beta), pi, claude-code and codex (the tested four), plus deprecated opencode v1 and experimental hermes, oh-my-pi, kimi-code, qwen-code, goose, grok-build and mistral-vibe. This dataset's closed agents_supported list has no opencode2, oh-my-pi, mistral-vibe or grok-build ids; opencode2 and grok-build are recorded under opencode and grok here rather than growing the taxonomy per-agent."
+    classification:
+      role: runtime
+      execution_locus: local
+      isolation_boundary:
+        value: microvm
+        src: agents_sandbox_repo
+        basis: "One microsandbox VM per project and agent, with its own guest kernel and root filesystem; backed by KVM on Linux and by Apple Silicon virtualization on macOS. The launcher provisions its own private microsandbox runtime under its data directory instead of using a system-wide microsandbox installation."
+      state_model:
+        value: persistent
+        src: agents_sandbox_sandboxes
+        basis: "The project sandbox keeps its state between runs and stops itself once idle. /home/dev is a persistent volume scoped to the checkout and agent, removed only by an explicit volume reset/removal or a whole-project prune; the VM root itself is replaceable."
+      network_policy:
+        value: configurable
+        src: agents_sandbox_network
+        basis: "public (the default) allows the public internet only; private and host compose with it to add LAN/VPN ranges and the host gateway; the terminal none profile is deny-by-default with an explicit allow list, and under none the DNS proxy answers only allowed names. egress-allow/egress-deny take host, CIDR or .suffix forms with deny winning, and TLS interception is on by default once a secret is configured."
+      credential_mediation:
+        value: host_side_injection
+        src: agents_sandbox_secrets
+        basis: "env.secret and env.secret.yaml keep the real value in a host secret store (owner-only files by default, MSB_SECRET_STORE=keyring optional) and hand the guest a placeholder; the microsandbox proxy substitutes it only for that secret's declared hosts over a TLS-terminated connection and blocks plain-HTTP requests that carry it. Ordinary env, home: provisioning, mounts and files in /workspace stay outside that mechanism."
+    risk:
+      stated_scope:
+        value: [t1_accidents, t2_exfiltration, t3_hostile_escape]
+        src: agents_sandbox_introduction
+        basis: "Docs scope the boundary as a separate guest kernel and root filesystem plus proxy-substituted secrets, while explicitly accepting the residual risk of the VM runtime and hypervisor and disclaiming any guarantee about shared host paths."
+      assessed_tiers:
+        value: [t1_accidents, t2_exfiltration, t3_hostile_escape]
+        ev: editorial
+        derived_from: [classification.isolation_boundary, classification.network_policy, classification.credential_mediation]
+        basis: "A separate-kernel VM covers hostile escape inside the stated hypervisor risk; declared secrets plus allow/deny rules and profile: none cover exfiltration. t2 is conditional: default egress is the open public profile, /workspace is mounted read-write so project .env files are visible, and the opt-in host-config copy can place agent credentials such as opencode's auth.json in the VM. No independent audit exists."
+      design_intent:
+        value: liberate
+        basis: "Its own framing is to move out of the way as much as possible and let the agent work inside the VM against the host checkout, rather than gating individual actions."
+    pricing: {model: free_oss}
+    footprint_notes:
+      value: "One microVM per project and agent, a persistent /home/dev volume per checkout and agent, and a runner image built once per project and agent from the base image or a custom Dockerfile."
+      src: agents_sandbox_how_it_works
+      basis: Documented deployment unit; an idle VM stops and keeps its volume.
+    convenience_notes:
+      - {value: "Several clients (`run` instances) attach to the same project VM at once; desktop and audio notifications fire once per session transition across them.", src: agents_sandbox_notifications}
+      - {value: "--worktree runs a daemon-based agent (opencode, opencode2) in a git worktree created inside the VM that registers in the host checkout's git dir; a link the agent opens is handed back through the home volume and opened in the host browser.", src: agents_sandbox_worktree}
+      - {value: "Home provisioning with startup hooks, per-agent config snippets, an outbound proxy and custom DNS for the VM are config-file features, and agents-sandbox doctor checks host prerequisites before the first run.", src: agents_sandbox_readme}
+    integrations: [cli, homebrew, custom_dockerfile, git_worktrees, secret_placeholders, network_profiles, tls_interception, outbound_proxy, dns_control, home_provisioning, startup_hooks, notifications, host_browser_link_opening]
+    audience: [individual_developer, small_team]
+    limitations:
+      - {value: "Linux needs KVM and the kvm group; macOS is Apple Silicon only; both need a Docker-API engine to build the runner image.", src: agents_sandbox_install}
+      - {value: "/workspace is mounted read-write in a normal session, so project .env files and anything else in the checkout are visible to the agent, and the secret mechanism does not cover them.", src: agents_sandbox_introduction}
+      - {value: "Default egress is the public profile, i.e. open to the public internet. profile: none is deny-by-default with explicit allow rules, not an air gap: every allowed destination stays a channel out.", src: agents_sandbox_network}
+      - {value: "profile: host opens every port on the host gateway to the VM, not only the one service the agent needs.", src: agents_sandbox_network}
+      - {value: "Host agent configuration is not copied by default; opting in with provision-host-config: true can put a credential such as opencode's auth.json inside the VM.", src: agents_sandbox_readme}
+      - {value: "Not a multi-tenant service, and not a guarantee that shared host paths cannot be changed.", src: agents_sandbox_introduction}
+    compliance: {value: none_stated}
 
 # -----------------------------------------------------------------------------
 # Adjacent tools & approaches. Same claim conventions; lighter schema.
